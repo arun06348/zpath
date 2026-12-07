@@ -193,6 +193,9 @@ details.qa .ans{padding:0 16px 14px 40px}
 .offer .price{font-family:var(--serif);font-size:3rem;font-weight:800;line-height:1;margin:14px 0 2px;color:var(--accent)}
 .offer ul{padding-left:1.1em;margin:14px 0 0}.offer li{margin:6px 0}
 .offer .muted{opacity:.75;font-size:.9rem}
+.offer .price .mrp{font-size:1.4rem;opacity:.55;font-weight:600;color:var(--bg);margin-right:6px;text-decoration-thickness:2px}
+.offertag{display:inline-block;margin-top:14px;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;border-radius:99px;padding:3px 10px;text-transform:uppercase;letter-spacing:.04em}
+.eyebrow s{opacity:.7}
 .panel{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
 .panel h3{font-family:var(--serif);font-size:1.45rem;margin:0 0 6px}
 .tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
@@ -2717,7 +2720,7 @@ const plain = s=>s.replace(/```\w*/g,' ').replace(/[#>*`|\[\]()]/g,' ').replace(
 
 /* ---------- access control (Supabase) ---------- */
 const SB_URL='https://xrfpphdvakukkycwbfts.supabase.co', SB_KEY='sb_publishable_JnHW7meeyOh_PnPPRw4cGw_jGrD_wVg';
-const UPI_ID='g.reddy.29@superyes', PRICE=2000, DAYS=15, WA='918790856306';
+const UPI_ID='g.reddy.29@superyes', PRICE=3500, MRP=12000, DAYS=15, WA='918790856306';
 const SITE=location.origin+location.pathname;
 let sb=null; try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}) }catch(e){ console.warn('auth unavailable',e) }
 const S={user:null,profile:null,admin:false,pay:null,loaded:false,empty:false,ready:false,err:null};
@@ -2792,7 +2795,7 @@ function heroCard(total,dn,lt){
   }
   const st=userState(S.profile), pend=S.pay&&S.pay.status==='pending';
   const h=!S.user?'Full access in 3 steps':pend?'Payment under review':st==='expired'?'Your access has ended':'One step left';
-  const t=!S.user?`1. Create an account &nbsp;2. Pay ₹${PRICE} by UPI &nbsp;3. Get approved and learn for ${DAYS} days.`:pend?`We received your UTR ${esc(S.pay.utr)}. Access starts as soon as the payment is verified.`:st==='expired'?`Renew for another ${DAYS} days for ₹${PRICE}.`:`Pay ₹${PRICE} by UPI and submit your transaction ID to unlock everything.`;
+  const t=!S.user?`1. Create an account &nbsp;2. Pay <s>₹${MRP.toLocaleString('en-IN')}</s> ₹${PRICE.toLocaleString('en-IN')} by UPI (launch offer) &nbsp;3. Get approved and learn for ${DAYS} days.`:pend?`We received your UTR ${esc(S.pay.utr)}. Access starts as soon as the payment is verified.`:st==='expired'?`Renew for another ${DAYS} days for ₹${PRICE}.`:`Pay ₹${PRICE} by UPI and submit your transaction ID to unlock everything.`;
   return `<div ${z}><h3>${h}</h3><div class="muted" style="margin-top:6px">${t}</div></div>
   <div ${z}><div class="muted">Includes</div><b>${total} lessons · ${D.qaCount} interview Q&amp;A · ${D.revCount} revision topics · ${D.cheatTitles.length} cheatsheets</b></div>
   <a class="btn small" href="#/access">${!S.user?'Sign up / Log in →':pend?'Check status →':'Pay & unlock →'}</a>`;
@@ -2802,7 +2805,7 @@ function viewHome(){
   main.innerHTML=`
   <section class="hero">
     <div>
-      <div class="eyebrow"><i></i>${DAYS} days full access · ₹${PRICE} · Pay by UPI</div>
+      <div class="eyebrow"><i></i>Launch offer · <s>₹${MRP.toLocaleString('en-IN')}</s>&nbsp;₹${PRICE.toLocaleString('en-IN')} for the first 100 learners</div>
       <h1>Every road through SAP starts with a <em>Z</em>.</h1>
       <p class="lead">ZPath is a learning hub for SAP technical consultants: core ABAP and RAP, Fiori, BTP, CAP, Integration Suite, functional-module ABAP and more, written as short, practical lessons.</p>
       <div class="ctas">${hasAccess()?`<a class="btn primary" href="#/m/${MODS[0].id}">Start learning →</a>`:`<a class="btn primary" href="#/access">Get full access · ₹${PRICE}</a>`}<a class="btn ghost" href="#modules" data-anchor>See what's inside</a></div>
@@ -2954,7 +2957,7 @@ function upiLink(){const note=('ZPath '+(S.user?S.user.email.split('@')[0]:'')).
 function waLink(txt){return `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`}
 function offerBox(){
   return `<div class="offer"><h2>Full access to ZPath</h2><div class="muted">Everything on the site, for ${DAYS} days.</div>
-  <div class="price">₹${PRICE}</div><div class="muted">one-time payment · ${DAYS} days · pay by any UPI app</div>
+  <div class="offertag">Launch offer · first 100 learners</div><div class="price"><s class="mrp">₹${MRP.toLocaleString('en-IN')}</s> ₹${PRICE.toLocaleString('en-IN')}</div><div class="muted">Save ₹${(MRP-PRICE).toLocaleString('en-IN')} · one-time payment · ${DAYS} days · pay by any UPI app</div>
   <ul><li>All ${MODS.length} modules and ${ALLT.length} lessons</li><li>${D.qaCount} interview questions with answers</li><li>${D.revCount} ABAP revision topics with test &amp; flashcard modes</li><li>${D.cheatTitles.length} cheatsheets and ${D.roadmaps.length} role roadmaps</li><li>Search, progress tracking, read-aloud</li></ul>
   <p class="muted" style="margin-top:14px">How it works: create an account → pay by UPI → enter your transaction ID → access is approved manually, usually within a few hours.</p></div>`;
 }
