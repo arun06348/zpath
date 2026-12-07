@@ -2,5 +2,8 @@
 
 Learning hub for SAP technical consultants: https://arun06348.github.io/zpath/
 
-Lessons are available to members with active access. Access: 7 days via UPI. Launch offer ₹3,100 (regular ₹11,000) for the first 100 learners.
+Modules, business flows, test scenarios, interview prep and a free in-browser ABAP Practice Lab.
+Lessons unlock with packages (single packs and bundles, 15 days each), paid by UPI.
 Questions: WhatsApp +91 87908 56306.
+
+The Practice Lab uses the open-source abaplint transpiler and runtime (MIT licence).
