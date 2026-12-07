@@ -73,7 +73,9 @@ nav.main a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2p
 .iconbtn:hover{border-color:var(--line2)}
 .menu-toggle{display:none}
 .i-sun{display:none}[data-theme=dark] .i-sun{display:block}[data-theme=dark] .i-moon{display:none}
-#acct{height:40px}
+#acct{height:40px;white-space:nowrap;flex:none}
+.tools{flex:none}
+.searchbtn{flex:0 1 auto;min-width:0;overflow:hidden}
 @media (max-width:1400px){.brand small{display:none}.searchbtn{min-width:0}.searchbtn span{display:none}}
 @media (max-width:1180px){
   nav.main{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);flex-direction:column;padding:10px 14px 16px;border-bottom:1px solid var(--line);box-shadow:var(--shadow);margin:0}
@@ -3145,7 +3147,7 @@ function viewAccess(){
             if(!data.session){setMsg(m,'Account created. Check your email and tap the confirmation link, then log in here.',true);show('login');setMsg($('#amsg'),'Account created. Check your email and tap the confirmation link, then log in here.',true);$('#em').value=em}
           } else if(tab==='login'){const {error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value}); if(error) throw error}
           else {const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SITE}); if(error) throw error; setMsg(m,'If an account exists for this email, a reset link has been sent.',true)}
-        }catch(e){setMsg(m,(e.message||'Something went wrong').replace('Invalid login credentials','Wrong email or password.'))}
+        }catch(e){setMsg(m,/rate limit/i.test(e.message||'')?'Too many sign-ups right now. Please try again in a few minutes, or message us on WhatsApp +91 87908 56306.':/already registered/i.test(e.message||'')?'An account with this email already exists. Use Log in instead.':/not confirmed/i.test(e.message||'')?'Please confirm your email first, or message us on WhatsApp +91 87908 56306.':(e.message||'Something went wrong').replace('Invalid login credentials','Wrong email or password.'))}
         if($('#go')) $('#go').disabled=false;
       }};
     $('#atabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
