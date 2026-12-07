@@ -3219,6 +3219,10 @@ async function admLoad(){
     sb.from('content').select('id,updated_at')]);
   const profs=prof.data||[], active=profs.filter(p=>userState(p)==='active').length;
   $('#kpis').innerHTML=`<div><b>${pend.count??0}</b><span>pending requests</span></div><div><b>${active}</b><span>active members</span></div><div><b>${profs.length}</b><span>registered users</span></div><div><b>${(cont.data||[]).length}</b><span>content blocks uploaded</span></div>`;
+  const nC=(cont.data||[]).length, kp=$('#kpis');
+  let warn=$('#cwarn'); if(!nC){ if(!warn){warn=document.createElement('div');warn.id='cwarn';kp.before(warn)}
+    warn.innerHTML=`<div class="msg show err" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px"><span><b>Lessons are not uploaded yet.</b> Until you upload <code>zpath-content.json</code>, every page stays locked for everyone, including paid members.</span><button class="btn small primary" id="gocont">Upload lessons</button></div>`;
+    $('#gocont').onclick=()=>{admTab='content';$$('#admtabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='content'));admLoad()} } else if(warn) warn.remove();
   const tb=$('#admtabs button[data-t=requests]'); if(tb) tb.textContent='Payment requests'+(pend.count?` (${pend.count})`:'');
   if(admTab==='requests'){
     const {data,error}=await sb.from('payments').select('id,utr,amount,created_at,user_id,profiles(full_name,email,phone,status,access_until)').eq('status','pending').order('created_at',{ascending:true});
@@ -3234,12 +3238,14 @@ async function admLoad(){
     const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
     if(error){box.innerHTML=`<div class="msg show err">${esc(error.message)}</div>`;return}
     box.innerHTML=`<input class="input" id="uf" placeholder="Search by name, email or phone…"><div id="ul"></div>`;
-    const draw=()=>{const q=$('#uf').value.toLowerCase();$('#ul').innerHTML=data.filter(u=>(u.full_name+' '+u.email+' '+u.phone).toLowerCase().includes(q)).map(u=>{const st=userState(u);return `<div class="acard"><div class="who"><b>${esc(u.full_name||'—')} <span class="badge b-${st}">${st==='none'?'not paid':st}</span></b><small>${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</small>
-      <small>${u.access_until?(st==='active'?`Access until ${fmtDate(u.access_until)} · ${daysLeft(u.access_until)} days left`:`Access ended ${fmtDate(u.access_until)}`):'Never had access'} · joined ${fmtDay(u.created_at)}</small></div>
-      <div class="acts"><select class="input" style="width:auto;margin:0;padding:6px 8px" data-dsel="${u.id}"><option value="1">+1 day</option><option value="7">+7 days</option><option value="15" selected>+15 days</option><option value="30">+30 days</option></select><button class="btn small ghost" data-ext="${u.id}">Add days</button>${st==='active'?`<button class="btn small danger" data-rev="${u.id}">Revoke</button>`:''}</div></div>`}).join('')||'<div class="empty">No users found.</div>'};
+    const draw=()=>{const q=$('#uf').value.toLowerCase();$('#ul').innerHTML=data.filter(u=>(u.full_name+' '+u.email+' '+u.phone).toLowerCase().includes(q)).map(u=>{const me=u.id===S.user.id, st=userState(u);return `<div class="acard"><div class="who"><b>${esc(u.full_name||'—')} ${me?'<span class="badge b-active">Admin (you)</span>':`<span class="badge b-${st}">${st==='none'?'not paid':st}</span>`}</b><small>${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</small>
+      <small>${me?'Full access as admin, always':u.access_until?(st==='active'?`Access until ${fmtDate(u.access_until)} · ${daysLeft(u.access_until)} days left`:`Access ended ${fmtDate(u.access_until)}`):'Never had access'} · joined ${fmtDay(u.created_at)}</small></div>
+      ${me?'':`<div class="acts"><select class="input" style="width:auto;margin:0;padding:6px 8px" data-dsel="${u.id}"><option value="1">+1 day</option><option value="7">+7 days</option><option value="15" selected>+15 days</option><option value="reset15">Reset: 15 days from today</option><option value="30">+30 days</option></select><button class="btn small ghost" data-ext="${u.id}">Add days</button>${st==='active'?`<button class="btn small danger" data-rev="${u.id}">Revoke</button>`:''}</div>`}</div>`}).join('')||'<div class="empty">No users found.</div>'};
     $('#uf').oninput=draw; draw();
     box.onclick=async e=>{const x=e.target.closest('[data-ext]'),r=e.target.closest('[data-rev]');
-      if(x){const d=+$(`[data-dsel="${x.dataset.ext}"]`).value;if(confirm(`Add ${d} day(s) of access for this user without a payment?`)&&await rpc('extend_access',{p_user:x.dataset.ext,p_days:d},`Added ${d} day(s)`)) admLoad()}
+      if(x){const v=$(`[data-dsel="${x.dataset.ext}"]`).value;
+        if(v==='reset15'){if(confirm('Set this user\'s access to end exactly 15 days from now?')&&await rpc('revoke_access',{p_user:x.dataset.ext},'…')&&await rpc('extend_access',{p_user:x.dataset.ext,p_days:15},'Access set to 15 days from today')) admLoad();return}
+        const d=+v;if(confirm(`Add ${d} day(s) to this user's access without a payment?`)&&await rpc('extend_access',{p_user:x.dataset.ext,p_days:d},`Added ${d} day(s)`)) admLoad()}
       if(r&&confirm('Stop this user\'s access now?')&&await rpc('revoke_access',{p_user:r.dataset.rev},'Access revoked')) admLoad()};
   }
   else if(admTab==='payments'){
